@@ -1,0 +1,40 @@
+# benchmark_lab default configuration. All numeric thresholds used by the
+# Ground Truth Assistant live in this file — nothing hardcoded in
+# `src/benchmark_lab/ground_truth_assistant/`.
+
+dataset:
+  root: market_benchmark
+
+assistant:
+  version: "1.0"
+
+  orb:
+    opening_range_minutes: 15
+    confirmation_window_minutes: 20
+    confirmation_candles: 3
+
+  trend:
+    adx_threshold: 20.0
+
+  market_type:
+    gap_threshold_pct: 0.5
+    trend_move_threshold_pct: 0.5
+    # instrument -> [ISO dates]. Empty by default; maintained by ops as
+    # known scheduled-event sessions are identified.
+    event_calendar: {}
+
+  difficulty:
+    easy_adx_min: 25.0
+    medium_adx_min: 15.0
+    sustained_bars: 3
+
+lineage:
+  dataset_version: "1.0"
+
+# Resources the `add`/`add-batch` commands need to actually run a replay.
+# Paths are relative to the current working directory (expected to be the
+# monorepo root, i.e. one level up from benchmark_lab/).
+replay:
+  mie_config_path: mie/config/mie_default.yaml
+  mie_assets_dir: mie/config/assets
+  database_path: /home/rakesh/trading/upstox_options_data/option_history.db

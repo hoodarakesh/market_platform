@@ -1,0 +1,456 @@
+{
+  "$defs": {
+    "AssetProfile": {
+      "description": "Static description of a tradable instrument.\n\nLoaded from ``config/assets/<name>.yaml``. Sole source of instrument-level\nconstants \u2014 asset names must never appear in ``src/``.",
+      "properties": {
+        "currency": {
+          "default": "INR",
+          "title": "Currency",
+          "type": "string"
+        },
+        "exchange": {
+          "title": "Exchange",
+          "type": "string"
+        },
+        "expiry_weekday": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expiry Weekday"
+        },
+        "instrument_type": {
+          "title": "Instrument Type",
+          "type": "string"
+        },
+        "lot_size": {
+          "exclusiveMinimum": 0,
+          "title": "Lot Size",
+          "type": "integer"
+        },
+        "pre_open_start": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Open Start"
+        },
+        "session_close": {
+          "format": "time",
+          "title": "Session Close",
+          "type": "string"
+        },
+        "session_open": {
+          "format": "time",
+          "title": "Session Open",
+          "type": "string"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "tick_size": {
+          "exclusiveMinimum": 0.0,
+          "title": "Tick Size",
+          "type": "number"
+        },
+        "timezone": {
+          "default": "Asia/Kolkata",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "exchange",
+        "instrument_type",
+        "lot_size",
+        "tick_size",
+        "session_open",
+        "session_close"
+      ],
+      "title": "AssetProfile",
+      "type": "object"
+    },
+    "Direction": {
+      "enum": [
+        "LONG_FAVOURABLE",
+        "SHORT_FAVOURABLE",
+        "NONE"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "HoldingTime": {
+      "enum": [
+        "SCALP",
+        "INTRADAY",
+        "SWING",
+        "NONE"
+      ],
+      "title": "HoldingTime",
+      "type": "string"
+    },
+    "MarketBias": {
+      "enum": [
+        "BULLISH",
+        "BEARISH",
+        "NEUTRAL"
+      ],
+      "title": "MarketBias",
+      "type": "string"
+    },
+    "MarketRegime": {
+      "enum": [
+        "UNKNOWN",
+        "NO_TRADE",
+        "RANGE",
+        "ACCUMULATION",
+        "BREAKOUT_UP",
+        "BREAKOUT_DOWN",
+        "TREND_UP",
+        "TREND_DOWN",
+        "TREND_EXHAUSTION",
+        "REVERSAL",
+        "NEWS_EVENT"
+      ],
+      "title": "MarketRegime",
+      "type": "string"
+    },
+    "MarketStructure": {
+      "enum": [
+        "HH_HL",
+        "LH_LL",
+        "COMPRESSION",
+        "EXPANSION",
+        "PULLBACK",
+        "DISTRIBUTION",
+        "ACCUMULATION",
+        "MIXED"
+      ],
+      "title": "MarketStructure",
+      "type": "string"
+    },
+    "PositionSize": {
+      "enum": [
+        "FULL",
+        "THREE_QUARTER",
+        "HALF",
+        "QUARTER",
+        "ZERO"
+      ],
+      "title": "PositionSize",
+      "type": "string"
+    },
+    "RegimeTransition": {
+      "enum": [
+        "NONE",
+        "RANGE_TO_BREAKOUT",
+        "BREAKOUT_TO_TREND",
+        "TREND_TO_EXHAUSTION",
+        "TREND_TO_REVERSAL",
+        "REVERSAL_TO_TREND",
+        "TREND_TO_RANGE",
+        "RANGE_TO_RANGE",
+        "UNKNOWN"
+      ],
+      "title": "RegimeTransition",
+      "type": "string"
+    },
+    "RiskRecommendation": {
+      "properties": {
+        "allow_pyramiding": {
+          "title": "Allow Pyramiding",
+          "type": "boolean"
+        },
+        "allow_reentry": {
+          "title": "Allow Reentry",
+          "type": "boolean"
+        },
+        "cooldown_minutes": {
+          "minimum": 0,
+          "title": "Cooldown Minutes",
+          "type": "integer"
+        },
+        "holding_time": {
+          "$ref": "#/$defs/HoldingTime"
+        },
+        "max_trades_today": {
+          "minimum": 0,
+          "title": "Max Trades Today",
+          "type": "integer"
+        },
+        "position_size": {
+          "$ref": "#/$defs/PositionSize"
+        },
+        "position_size_fraction": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Position Size Fraction",
+          "type": "number"
+        },
+        "risk_percent": {
+          "minimum": 0.0,
+          "title": "Risk Percent",
+          "type": "number"
+        },
+        "stop_loss_type": {
+          "$ref": "#/$defs/StopLossType"
+        },
+        "target_type": {
+          "$ref": "#/$defs/TargetType"
+        }
+      },
+      "required": [
+        "position_size",
+        "position_size_fraction",
+        "risk_percent",
+        "holding_time",
+        "stop_loss_type",
+        "target_type",
+        "max_trades_today",
+        "allow_reentry",
+        "allow_pyramiding",
+        "cooldown_minutes"
+      ],
+      "title": "RiskRecommendation",
+      "type": "object"
+    },
+    "SessionPhase": {
+      "enum": [
+        "PRE_OPEN",
+        "OPENING",
+        "DISCOVERY",
+        "TREND_HOURS",
+        "MIDDAY",
+        "POWER_HOUR",
+        "CLOSING",
+        "POST_CLOSE",
+        "EXPIRY",
+        "EVENT"
+      ],
+      "title": "SessionPhase",
+      "type": "string"
+    },
+    "StopLossType": {
+      "enum": [
+        "PREMIUM_BASED",
+        "STRUCTURE_BASED",
+        "ATR_BASED",
+        "TIME_BASED"
+      ],
+      "title": "StopLossType",
+      "type": "string"
+    },
+    "StrategyScore": {
+      "properties": {
+        "confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "integer"
+        },
+        "matched_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Matched Rules",
+          "type": "array"
+        },
+        "missing_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Rules",
+          "type": "array"
+        },
+        "score": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        },
+        "strategy": {
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategy",
+        "score",
+        "confidence",
+        "matched_rules",
+        "missing_rules"
+      ],
+      "title": "StrategyScore",
+      "type": "object"
+    },
+    "TargetType": {
+      "enum": [
+        "FIXED_RR",
+        "TRAILING",
+        "STRUCTURE_BASED"
+      ],
+      "title": "TargetType",
+      "type": "string"
+    },
+    "TrendStrength": {
+      "enum": [
+        "STRONG",
+        "WEAK",
+        "SIDEWAYS"
+      ],
+      "title": "TrendStrength",
+      "type": "string"
+    },
+    "Volatility": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "EXPLOSIVE"
+      ],
+      "title": "Volatility",
+      "type": "string"
+    }
+  },
+  "description": "Frozen result of a single ``evaluate()`` call. Serializable to JSON.",
+  "properties": {
+    "asset": {
+      "$ref": "#/$defs/AssetProfile"
+    },
+    "confidence": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "integer"
+    },
+    "market_bias": {
+      "$ref": "#/$defs/MarketBias"
+    },
+    "market_quality": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Market Quality",
+      "type": "integer"
+    },
+    "market_regime": {
+      "$ref": "#/$defs/MarketRegime"
+    },
+    "market_structure": {
+      "$ref": "#/$defs/MarketStructure"
+    },
+    "previous_regime": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MarketRegime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "recommended_direction": {
+      "$ref": "#/$defs/Direction"
+    },
+    "recommended_strategies": {
+      "items": {
+        "$ref": "#/$defs/StrategyScore"
+      },
+      "title": "Recommended Strategies",
+      "type": "array"
+    },
+    "regime_transition": {
+      "$ref": "#/$defs/RegimeTransition"
+    },
+    "risk": {
+      "$ref": "#/$defs/RiskRecommendation"
+    },
+    "schema_version": {
+      "default": "4.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "session_phase": {
+      "$ref": "#/$defs/SessionPhase"
+    },
+    "snapshot_id": {
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "trade_allowed": {
+      "title": "Trade Allowed",
+      "type": "boolean"
+    },
+    "trend_strength": {
+      "$ref": "#/$defs/TrendStrength"
+    },
+    "volatility": {
+      "$ref": "#/$defs/Volatility"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "sequence",
+    "session_id",
+    "timestamp",
+    "asset",
+    "market_bias",
+    "session_phase",
+    "market_regime",
+    "previous_regime",
+    "regime_transition",
+    "trend_strength",
+    "volatility",
+    "market_structure",
+    "confidence",
+    "market_quality",
+    "trade_allowed",
+    "recommended_direction",
+    "recommended_strategies",
+    "risk",
+    "reasons",
+    "warnings"
+  ],
+  "title": "MarketSnapshot",
+  "type": "object"
+}

@@ -1,0 +1,1387 @@
+{
+  "$defs": {
+    "AssetProfile": {
+      "description": "Static description of a tradable instrument.\n\nLoaded from ``config/assets/<name>.yaml``. Sole source of instrument-level\nconstants \u2014 asset names must never appear in ``src/``.",
+      "properties": {
+        "currency": {
+          "default": "INR",
+          "title": "Currency",
+          "type": "string"
+        },
+        "exchange": {
+          "title": "Exchange",
+          "type": "string"
+        },
+        "expiry_weekday": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expiry Weekday"
+        },
+        "instrument_type": {
+          "title": "Instrument Type",
+          "type": "string"
+        },
+        "lot_size": {
+          "exclusiveMinimum": 0,
+          "title": "Lot Size",
+          "type": "integer"
+        },
+        "pre_open_start": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Open Start"
+        },
+        "session_close": {
+          "format": "time",
+          "title": "Session Close",
+          "type": "string"
+        },
+        "session_open": {
+          "format": "time",
+          "title": "Session Open",
+          "type": "string"
+        },
+        "symbol": {
+          "title": "Symbol",
+          "type": "string"
+        },
+        "tick_size": {
+          "exclusiveMinimum": 0.0,
+          "title": "Tick Size",
+          "type": "number"
+        },
+        "timezone": {
+          "default": "Asia/Kolkata",
+          "title": "Timezone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "exchange",
+        "instrument_type",
+        "lot_size",
+        "tick_size",
+        "session_open",
+        "session_close"
+      ],
+      "title": "AssetProfile",
+      "type": "object"
+    },
+    "DecisionTrace": {
+      "description": "MRE wraps ``EvaluationTrace`` with per-candle context (\u00a712.3).",
+      "properties": {
+        "evaluation": {
+          "$ref": "#/$defs/EvaluationTrace"
+        },
+        "snapshot_id": {
+          "minLength": 1,
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "timestamp",
+        "evaluation"
+      ],
+      "title": "DecisionTrace",
+      "type": "object"
+    },
+    "Direction": {
+      "enum": [
+        "LONG_FAVOURABLE",
+        "SHORT_FAVOURABLE",
+        "NONE"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "EvaluationTrace": {
+      "description": "All layer traces for one ``evaluate_traced()`` call.",
+      "properties": {
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/LayerTrace"
+          },
+          "title": "Layers",
+          "type": "array"
+        },
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "total_elapsed_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Total Elapsed Us",
+          "type": "integer"
+        }
+      },
+      "title": "EvaluationTrace",
+      "type": "object"
+    },
+    "HoldingTime": {
+      "enum": [
+        "SCALP",
+        "INTRADAY",
+        "SWING",
+        "NONE"
+      ],
+      "title": "HoldingTime",
+      "type": "string"
+    },
+    "LayerTrace": {
+      "description": "One layer's contribution to an ``EvaluationTrace``.",
+      "properties": {
+        "contributions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Contributions",
+          "type": "object"
+        },
+        "elapsed_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Elapsed Us",
+          "type": "integer"
+        },
+        "features_read": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features Read",
+          "type": "array"
+        },
+        "layer": {
+          "minLength": 1,
+          "title": "Layer",
+          "type": "string"
+        },
+        "output": {
+          "additionalProperties": true,
+          "title": "Output",
+          "type": "object"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "title": "LayerTrace",
+      "type": "object"
+    },
+    "MarketBias": {
+      "enum": [
+        "BULLISH",
+        "BEARISH",
+        "NEUTRAL"
+      ],
+      "title": "MarketBias",
+      "type": "string"
+    },
+    "MarketRegime": {
+      "enum": [
+        "UNKNOWN",
+        "NO_TRADE",
+        "RANGE",
+        "ACCUMULATION",
+        "BREAKOUT_UP",
+        "BREAKOUT_DOWN",
+        "TREND_UP",
+        "TREND_DOWN",
+        "TREND_EXHAUSTION",
+        "REVERSAL",
+        "NEWS_EVENT"
+      ],
+      "title": "MarketRegime",
+      "type": "string"
+    },
+    "MarketSnapshot": {
+      "description": "Frozen result of a single ``evaluate()`` call. Serializable to JSON.",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/AssetProfile"
+        },
+        "confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "integer"
+        },
+        "market_bias": {
+          "$ref": "#/$defs/MarketBias"
+        },
+        "market_quality": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Market Quality",
+          "type": "integer"
+        },
+        "market_regime": {
+          "$ref": "#/$defs/MarketRegime"
+        },
+        "market_structure": {
+          "$ref": "#/$defs/MarketStructure"
+        },
+        "previous_regime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarketRegime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "recommended_direction": {
+          "$ref": "#/$defs/Direction"
+        },
+        "recommended_strategies": {
+          "items": {
+            "$ref": "#/$defs/StrategyScore"
+          },
+          "title": "Recommended Strategies",
+          "type": "array"
+        },
+        "regime_transition": {
+          "$ref": "#/$defs/RegimeTransition"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskRecommendation"
+        },
+        "schema_version": {
+          "default": "4.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "session_phase": {
+          "$ref": "#/$defs/SessionPhase"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "trade_allowed": {
+          "title": "Trade Allowed",
+          "type": "boolean"
+        },
+        "trend_strength": {
+          "$ref": "#/$defs/TrendStrength"
+        },
+        "volatility": {
+          "$ref": "#/$defs/Volatility"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "sequence",
+        "session_id",
+        "timestamp",
+        "asset",
+        "market_bias",
+        "session_phase",
+        "market_regime",
+        "previous_regime",
+        "regime_transition",
+        "trend_strength",
+        "volatility",
+        "market_structure",
+        "confidence",
+        "market_quality",
+        "trade_allowed",
+        "recommended_direction",
+        "recommended_strategies",
+        "risk",
+        "reasons",
+        "warnings"
+      ],
+      "title": "MarketSnapshot",
+      "type": "object"
+    },
+    "MarketStructure": {
+      "enum": [
+        "HH_HL",
+        "LH_LL",
+        "COMPRESSION",
+        "EXPANSION",
+        "PULLBACK",
+        "DISTRIBUTION",
+        "ACCUMULATION",
+        "MIXED"
+      ],
+      "title": "MarketStructure",
+      "type": "string"
+    },
+    "PositionSize": {
+      "enum": [
+        "FULL",
+        "THREE_QUARTER",
+        "HALF",
+        "QUARTER",
+        "ZERO"
+      ],
+      "title": "PositionSize",
+      "type": "string"
+    },
+    "RegimeTransition": {
+      "enum": [
+        "NONE",
+        "RANGE_TO_BREAKOUT",
+        "BREAKOUT_TO_TREND",
+        "TREND_TO_EXHAUSTION",
+        "TREND_TO_REVERSAL",
+        "REVERSAL_TO_TREND",
+        "TREND_TO_RANGE",
+        "RANGE_TO_RANGE",
+        "UNKNOWN"
+      ],
+      "title": "RegimeTransition",
+      "type": "string"
+    },
+    "ReplayBenchmarks": {
+      "description": "Wall duration + per-stage timings. Never influences snapshot content.",
+      "properties": {
+        "peak_rss_mb": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Peak Rss Mb",
+          "type": "integer"
+        },
+        "snapshots_per_second": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Snapshots Per Second",
+          "type": "number"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/StageBenchmark"
+          },
+          "title": "Stages",
+          "type": "array"
+        },
+        "wall_duration_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Wall Duration Ms",
+          "type": "integer"
+        }
+      },
+      "title": "ReplayBenchmarks",
+      "type": "object"
+    },
+    "ReplayConfig": {
+      "description": "Everything a replay run needs to know before starting.\n\n``instrument`` is a *runtime* value \u2014 the actual symbol comes in via\n``AssetProfile`` at load time. Guardrail #6 forbids asset names as string\nliterals in ``src/mre/``, but this field carries a value, not a literal.",
+      "properties": {
+        "asset_profile": {
+          "$ref": "#/$defs/AssetProfile"
+        },
+        "bookmarks_path": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bookmarks Path"
+        },
+        "end_time": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Time"
+        },
+        "instrument": {
+          "minLength": 1,
+          "title": "Instrument",
+          "type": "string"
+        },
+        "knowledge_enabled": {
+          "default": true,
+          "title": "Knowledge Enabled",
+          "type": "boolean"
+        },
+        "material_change_absolute": {
+          "default": 0.5,
+          "minimum": 0.0,
+          "title": "Material Change Absolute",
+          "type": "number"
+        },
+        "material_change_relative_pct": {
+          "default": 1.0,
+          "minimum": 0.0,
+          "title": "Material Change Relative Pct",
+          "type": "number"
+        },
+        "mode": {
+          "$ref": "#/$defs/ReplayMode",
+          "default": "FULL_SESSION"
+        },
+        "output_dir": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Dir"
+        },
+        "publish_market_features": {
+          "default": true,
+          "title": "Publish Market Features",
+          "type": "boolean"
+        },
+        "replay_id": {
+          "minLength": 1,
+          "title": "Replay Id",
+          "type": "string"
+        },
+        "session_date": {
+          "format": "date",
+          "title": "Session Date",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "start_time": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Time"
+        },
+        "store_stores": {
+          "default": false,
+          "title": "Store Stores",
+          "type": "boolean"
+        },
+        "trace_enabled": {
+          "default": true,
+          "title": "Trace Enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "replay_id",
+        "session_id",
+        "instrument",
+        "asset_profile",
+        "session_date"
+      ],
+      "title": "ReplayConfig",
+      "type": "object"
+    },
+    "ReplayEvent": {
+      "description": "One entry in the chronological event log.\n\nEvents are structured breadcrumbs \u2014 regime changes, bookmarks, warnings,\nhealth-report violations, pause/resume. Payload shape is per-kind and\ndocumented at the event source.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ReplayEventKind"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "timestamp",
+        "sequence"
+      ],
+      "title": "ReplayEvent",
+      "type": "object"
+    },
+    "ReplayEventKind": {
+      "enum": [
+        "REGIME_CHANGE",
+        "TRANSITION",
+        "BOOKMARK",
+        "WARNING",
+        "ERROR",
+        "PAUSED",
+        "RESUMED",
+        "STOPPED",
+        "HEALTH_VIOLATION"
+      ],
+      "title": "ReplayEventKind",
+      "type": "string"
+    },
+    "ReplayHealthReport": {
+      "description": "Data quality + correctness. The three violation counters must be zero.",
+      "properties": {
+        "bad_rows": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Bad Rows",
+          "type": "integer"
+        },
+        "degraded_snapshots": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Degraded Snapshots",
+          "type": "integer"
+        },
+        "errors_by_type": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Errors By Type",
+          "type": "object"
+        },
+        "frozen_namespace_violations": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Frozen Namespace Violations",
+          "type": "integer"
+        },
+        "future_leakage_incidents": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Future Leakage Incidents",
+          "type": "array"
+        },
+        "holiday_candles_skipped": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Holiday Candles Skipped",
+          "type": "integer"
+        },
+        "missing_candles": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Missing Candles",
+          "type": "integer"
+        },
+        "missing_features": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Missing Features",
+          "type": "object"
+        },
+        "no_trade_candles": {
+          "default": 0,
+          "minimum": 0,
+          "title": "No Trade Candles",
+          "type": "integer"
+        },
+        "point_in_time_violations": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Point In Time Violations",
+          "type": "integer"
+        },
+        "replay_health_score": {
+          "default": 100,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Replay Health Score",
+          "type": "integer"
+        },
+        "unknown_regime_candles": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Unknown Regime Candles",
+          "type": "integer"
+        },
+        "warnings_by_type": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Warnings By Type",
+          "type": "object"
+        }
+      },
+      "title": "ReplayHealthReport",
+      "type": "object"
+    },
+    "ReplayKnowledge": {
+      "description": "The Learning Engine's future input surface. Small, per-session.",
+      "properties": {
+        "average_market_quality": {
+          "default": 0,
+          "title": "Average Market Quality",
+          "type": "integer"
+        },
+        "confidence_peak": {
+          "default": 0,
+          "title": "Confidence Peak",
+          "type": "integer"
+        },
+        "confidence_trough": {
+          "default": 100,
+          "title": "Confidence Trough",
+          "type": "integer"
+        },
+        "dominant_regime": {
+          "$ref": "#/$defs/MarketRegime"
+        },
+        "dominant_session_phase": {
+          "$ref": "#/$defs/SessionPhase"
+        },
+        "exhaustion_signals": {
+          "default": 0,
+          "title": "Exhaustion Signals",
+          "type": "integer"
+        },
+        "false_breakouts": {
+          "default": 0,
+          "title": "False Breakouts",
+          "type": "integer"
+        },
+        "first_trend_detected": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Trend Detected"
+        },
+        "instrument": {
+          "minLength": 1,
+          "title": "Instrument",
+          "type": "string"
+        },
+        "largest_confidence_drop": {
+          "default": 0,
+          "title": "Largest Confidence Drop",
+          "type": "integer"
+        },
+        "largest_confidence_drop_at": {
+          "anyOf": [
+            {
+              "format": "time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Largest Confidence Drop At"
+        },
+        "market_summary": {
+          "default": "",
+          "title": "Market Summary",
+          "type": "string"
+        },
+        "news_event_candles": {
+          "default": 0,
+          "title": "News Event Candles",
+          "type": "integer"
+        },
+        "regime_changes": {
+          "default": 0,
+          "title": "Regime Changes",
+          "type": "integer"
+        },
+        "regime_shares": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/MarketRegime"
+          },
+          "title": "Regime Shares",
+          "type": "object"
+        },
+        "replay_id": {
+          "minLength": 1,
+          "title": "Replay Id",
+          "type": "string"
+        },
+        "reversal_signals": {
+          "default": 0,
+          "title": "Reversal Signals",
+          "type": "integer"
+        },
+        "session_class": {
+          "$ref": "#/$defs/SessionClass"
+        },
+        "session_date": {
+          "format": "date",
+          "title": "Session Date",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "trade_allowed_share": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Trade Allowed Share",
+          "type": "number"
+        },
+        "trend_duration_minutes": {
+          "default": 0,
+          "title": "Trend Duration Minutes",
+          "type": "integer"
+        },
+        "volatility_profile": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Volatility"
+          },
+          "title": "Volatility Profile",
+          "type": "object"
+        }
+      },
+      "required": [
+        "replay_id",
+        "session_id",
+        "instrument",
+        "session_date",
+        "dominant_regime",
+        "dominant_session_phase",
+        "session_class"
+      ],
+      "title": "ReplayKnowledge",
+      "type": "object"
+    },
+    "ReplayManifest": {
+      "description": "The \"how was this made\" record. Embedded in every export.",
+      "properties": {
+        "config_hash": {
+          "minLength": 1,
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "database_hash": {
+          "minLength": 1,
+          "title": "Database Hash",
+          "type": "string"
+        },
+        "engine_version": {
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "feature_builder_version": {
+          "minLength": 1,
+          "title": "Feature Builder Version",
+          "type": "string"
+        },
+        "git_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Commit"
+        },
+        "mie_version": {
+          "minLength": 1,
+          "title": "Mie Version",
+          "type": "string"
+        },
+        "platform": {
+          "minLength": 1,
+          "title": "Platform",
+          "type": "string"
+        },
+        "python_version": {
+          "minLength": 1,
+          "title": "Python Version",
+          "type": "string"
+        },
+        "replay_id": {
+          "minLength": 1,
+          "title": "Replay Id",
+          "type": "string"
+        },
+        "strategies_config_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strategies Config Hash"
+        }
+      },
+      "required": [
+        "replay_id",
+        "created_at",
+        "engine_version",
+        "mie_version",
+        "feature_builder_version",
+        "config_hash",
+        "database_hash",
+        "python_version",
+        "platform"
+      ],
+      "title": "ReplayManifest",
+      "type": "object"
+    },
+    "ReplayMode": {
+      "enum": [
+        "SINGLE_CANDLE",
+        "STEP",
+        "TIME_RANGE",
+        "FULL_SESSION",
+        "CONTINUOUS"
+      ],
+      "title": "ReplayMode",
+      "type": "string"
+    },
+    "ReplaySummary": {
+      "description": "Business observations \u2014 regime distribution, confidence stats, top strategy.",
+      "properties": {
+        "avg_confidence": {
+          "default": 0.0,
+          "title": "Avg Confidence",
+          "type": "number"
+        },
+        "avg_quality": {
+          "default": 0.0,
+          "title": "Avg Quality",
+          "type": "number"
+        },
+        "instrument": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instrument"
+        },
+        "max_confidence": {
+          "default": 0,
+          "title": "Max Confidence",
+          "type": "integer"
+        },
+        "min_confidence": {
+          "default": 100,
+          "title": "Min Confidence",
+          "type": "integer"
+        },
+        "no_trade_pct": {
+          "default": 0.0,
+          "title": "No Trade Pct",
+          "type": "number"
+        },
+        "other_candles": {
+          "default": 0,
+          "title": "Other Candles",
+          "type": "integer"
+        },
+        "range_candles": {
+          "default": 0,
+          "title": "Range Candles",
+          "type": "integer"
+        },
+        "regime_changes": {
+          "default": 0,
+          "title": "Regime Changes",
+          "type": "integer"
+        },
+        "session_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Date"
+        },
+        "top_recommended_strategy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top Recommended Strategy"
+        },
+        "top_strategy_share_pct": {
+          "default": 0.0,
+          "title": "Top Strategy Share Pct",
+          "type": "number"
+        },
+        "total_candles": {
+          "default": 0,
+          "title": "Total Candles",
+          "type": "integer"
+        },
+        "trade_allowed_pct": {
+          "default": 0.0,
+          "title": "Trade Allowed Pct",
+          "type": "number"
+        },
+        "transitions_detected": {
+          "default": 0,
+          "title": "Transitions Detected",
+          "type": "integer"
+        },
+        "trend_down_candles": {
+          "default": 0,
+          "title": "Trend Down Candles",
+          "type": "integer"
+        },
+        "trend_up_candles": {
+          "default": 0,
+          "title": "Trend Up Candles",
+          "type": "integer"
+        }
+      },
+      "title": "ReplaySummary",
+      "type": "object"
+    },
+    "ReplayTimeline": {
+      "description": "Ordered snapshots + traces + events for one replay run.\n\n``snapshots[i]`` and ``traces[i]`` correspond to the same candle. When\n``ReplayConfig.trace_enabled`` is False, ``traces`` is empty and the two\nlists are intentionally out of alignment \u2014 helpers below check for that.",
+      "properties": {
+        "events": {
+          "items": {
+            "$ref": "#/$defs/ReplayEvent"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "instrument": {
+          "minLength": 1,
+          "title": "Instrument",
+          "type": "string"
+        },
+        "session_id": {
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "snapshots": {
+          "items": {
+            "$ref": "#/$defs/MarketSnapshot"
+          },
+          "title": "Snapshots",
+          "type": "array"
+        },
+        "traces": {
+          "items": {
+            "$ref": "#/$defs/DecisionTrace"
+          },
+          "title": "Traces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "instrument"
+      ],
+      "title": "ReplayTimeline",
+      "type": "object"
+    },
+    "RiskRecommendation": {
+      "properties": {
+        "allow_pyramiding": {
+          "title": "Allow Pyramiding",
+          "type": "boolean"
+        },
+        "allow_reentry": {
+          "title": "Allow Reentry",
+          "type": "boolean"
+        },
+        "cooldown_minutes": {
+          "minimum": 0,
+          "title": "Cooldown Minutes",
+          "type": "integer"
+        },
+        "holding_time": {
+          "$ref": "#/$defs/HoldingTime"
+        },
+        "max_trades_today": {
+          "minimum": 0,
+          "title": "Max Trades Today",
+          "type": "integer"
+        },
+        "position_size": {
+          "$ref": "#/$defs/PositionSize"
+        },
+        "position_size_fraction": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Position Size Fraction",
+          "type": "number"
+        },
+        "risk_percent": {
+          "minimum": 0.0,
+          "title": "Risk Percent",
+          "type": "number"
+        },
+        "stop_loss_type": {
+          "$ref": "#/$defs/StopLossType"
+        },
+        "target_type": {
+          "$ref": "#/$defs/TargetType"
+        }
+      },
+      "required": [
+        "position_size",
+        "position_size_fraction",
+        "risk_percent",
+        "holding_time",
+        "stop_loss_type",
+        "target_type",
+        "max_trades_today",
+        "allow_reentry",
+        "allow_pyramiding",
+        "cooldown_minutes"
+      ],
+      "title": "RiskRecommendation",
+      "type": "object"
+    },
+    "SessionClass": {
+      "enum": [
+        "TREND_UP_DAY",
+        "TREND_DOWN_DAY",
+        "RANGE_DAY",
+        "VOLATILE_DAY",
+        "EVENT_DAY",
+        "MIXED_DAY"
+      ],
+      "title": "SessionClass",
+      "type": "string"
+    },
+    "SessionPhase": {
+      "enum": [
+        "PRE_OPEN",
+        "OPENING",
+        "DISCOVERY",
+        "TREND_HOURS",
+        "MIDDAY",
+        "POWER_HOUR",
+        "CLOSING",
+        "POST_CLOSE",
+        "EXPIRY",
+        "EVENT"
+      ],
+      "title": "SessionPhase",
+      "type": "string"
+    },
+    "StageBenchmark": {
+      "description": "Per-stage timing rollup (\u00a713.3).",
+      "properties": {
+        "calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "max_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Max Us",
+          "type": "integer"
+        },
+        "p50_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "P50 Us",
+          "type": "integer"
+        },
+        "p95_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "P95 Us",
+          "type": "integer"
+        },
+        "p99_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "P99 Us",
+          "type": "integer"
+        },
+        "stage": {
+          "title": "Stage",
+          "type": "string"
+        },
+        "total_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Total Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stage"
+      ],
+      "title": "StageBenchmark",
+      "type": "object"
+    },
+    "StopLossType": {
+      "enum": [
+        "PREMIUM_BASED",
+        "STRUCTURE_BASED",
+        "ATR_BASED",
+        "TIME_BASED"
+      ],
+      "title": "StopLossType",
+      "type": "string"
+    },
+    "StrategyScore": {
+      "properties": {
+        "confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "integer"
+        },
+        "matched_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Matched Rules",
+          "type": "array"
+        },
+        "missing_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Rules",
+          "type": "array"
+        },
+        "score": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        },
+        "strategy": {
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategy",
+        "score",
+        "confidence",
+        "matched_rules",
+        "missing_rules"
+      ],
+      "title": "StrategyScore",
+      "type": "object"
+    },
+    "TargetType": {
+      "enum": [
+        "FIXED_RR",
+        "TRAILING",
+        "STRUCTURE_BASED"
+      ],
+      "title": "TargetType",
+      "type": "string"
+    },
+    "TrendStrength": {
+      "enum": [
+        "STRONG",
+        "WEAK",
+        "SIDEWAYS"
+      ],
+      "title": "TrendStrength",
+      "type": "string"
+    },
+    "Volatility": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "EXPLOSIVE"
+      ],
+      "title": "Volatility",
+      "type": "string"
+    }
+  },
+  "description": "Everything a run produces. Persistable, comparable, exportable.",
+  "properties": {
+    "benchmarks": {
+      "$ref": "#/$defs/ReplayBenchmarks"
+    },
+    "config": {
+      "$ref": "#/$defs/ReplayConfig"
+    },
+    "errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "health": {
+      "$ref": "#/$defs/ReplayHealthReport"
+    },
+    "knowledge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReplayKnowledge"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "manifest": {
+      "$ref": "#/$defs/ReplayManifest"
+    },
+    "output_paths": {
+      "additionalProperties": {
+        "format": "path",
+        "type": "string"
+      },
+      "title": "Output Paths",
+      "type": "object"
+    },
+    "summary": {
+      "$ref": "#/$defs/ReplaySummary"
+    },
+    "timeline": {
+      "$ref": "#/$defs/ReplayTimeline"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "manifest",
+    "config",
+    "summary",
+    "health",
+    "benchmarks",
+    "timeline"
+  ],
+  "title": "ReplayResult",
+  "type": "object"
+}

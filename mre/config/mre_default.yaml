@@ -1,0 +1,66 @@
+# MRE default configuration. All numeric thresholds used by MRE modules live
+# in this file — nothing hardcoded in `src/mre/`.
+
+# Snapshot / feature diff thresholds (§14).
+diff:
+  material_change_relative_pct: 1.0    # abs(after-before)/abs(before) * 100
+  material_change_absolute: 0.5
+
+# ReplayKnowledge classifier rules (§16). Ordered: first matching rule wins;
+# falls through to default_session_class if none match. Signal semantics:
+# false_breakouts / exhaustion_signals / reversal_signals / news_event_candles
+# come straight off MarketRegime values (BREAKOUT_* reverting to RANGE,
+# TREND_EXHAUSTION, REVERSAL, NEWS_EVENT) — no threshold needed for those.
+knowledge:
+  default_session_class: MIXED_DAY
+  default_market_summary: "Mixed / indeterminate day"
+  session_classes:
+    - session_class: EVENT_DAY
+      market_summary: "News event day"
+      min_news_event_candles: 1
+    - session_class: TREND_UP_DAY
+      market_summary: "Strong trend up day"
+      dominant_regime: TREND_UP
+      min_regime_share: 0.35
+    - session_class: TREND_DOWN_DAY
+      market_summary: "Strong trend down day"
+      dominant_regime: TREND_DOWN
+      min_regime_share: 0.35
+    - session_class: VOLATILE_DAY
+      market_summary: "Volatile / explosive day"
+      volatility_levels: [HIGH, EXPLOSIVE]
+      min_volatility_share: 0.4
+    - session_class: RANGE_DAY
+      market_summary: "Choppy range day"
+      dominant_regime: RANGE
+      min_regime_share: 0.35
+
+# Exports (§4).
+exports:
+  default_output_dir: replay_out
+
+# Warnings gates (parallel to `mie_default.yaml::warnings`).
+warnings:
+  max_missing_candles: 5               # a session with more is flagged
+  max_bad_rows: 0                      # any bad row fails health
+
+# Bookmarks (§11).
+bookmarks:
+  max_per_replay: 64
+
+# Comparison severity weights (§15) — ReplayComparison.divergence_points().
+# A SnapshotDiff's severity is a weighted sum: fixed points per categorical
+# field that changed, plus per-point/per-item weights for numeric deltas and
+# feature/reason/warning churn. min_severity=20 (the method's own default)
+# means a bare regime flip (40) alone already clears the bar.
+compare:
+  regime_change_weight: 40.0
+  bias_change_weight: 15.0
+  structure_change_weight: 15.0
+  trend_strength_change_weight: 15.0
+  transition_change_weight: 20.0
+  trade_allowed_change_weight: 25.0
+  confidence_delta_weight: 1.0
+  quality_delta_weight: 1.0
+  feature_change_weight: 0.5
+  reason_or_warning_change_weight: 0.5

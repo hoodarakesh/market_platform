@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "LayerTrace": {
+      "description": "One layer's contribution to an ``EvaluationTrace``.",
+      "properties": {
+        "contributions": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Contributions",
+          "type": "object"
+        },
+        "elapsed_us": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Elapsed Us",
+          "type": "integer"
+        },
+        "features_read": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features Read",
+          "type": "array"
+        },
+        "layer": {
+          "minLength": 1,
+          "title": "Layer",
+          "type": "string"
+        },
+        "output": {
+          "additionalProperties": true,
+          "title": "Output",
+          "type": "object"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "layer"
+      ],
+      "title": "LayerTrace",
+      "type": "object"
+    }
+  },
+  "description": "All layer traces for one ``evaluate_traced()`` call.",
+  "properties": {
+    "layers": {
+      "items": {
+        "$ref": "#/$defs/LayerTrace"
+      },
+      "title": "Layers",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "total_elapsed_us": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Total Elapsed Us",
+      "type": "integer"
+    }
+  },
+  "title": "EvaluationTrace",
+  "type": "object"
+}

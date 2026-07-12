@@ -1,0 +1,115 @@
+{
+  "asset": {
+    "currency": "INR",
+    "exchange": "NSE",
+    "expiry_weekday": "THURSDAY",
+    "instrument_type": "INDEX",
+    "lot_size": 50,
+    "pre_open_start": "09:00:00",
+    "session_close": "15:30:00",
+    "session_open": "09:15:00",
+    "symbol": "NIFTY",
+    "tick_size": 0.05,
+    "timezone": "Asia/Kolkata"
+  },
+  "confidence": 76,
+  "market_bias": "BULLISH",
+  "market_quality": 78,
+  "market_regime": "RANGE",
+  "market_structure": "COMPRESSION",
+  "previous_regime": null,
+  "reasons": [
+    "daily slope over 50 bars is 13.55% (>= 0.05%) \u2014 BULLISH",
+    "local time 11:15 \u2192 TREND_HOURS (minutes since open: 120)",
+    "hourly ADX 24.5 in [15.0, 25.0) \u2014 WEAK",
+    "adx_slope = +0.40",
+    "ATR% = 0.45% in band [0.40%, 1.00%) \u2014 NORMAL",
+    "tf15 range 0.10% < compression_range_pct (0.60%) \u2014 COMPRESSION",
+    "structure=COMPRESSION, trend=WEAK \u2192 RANGE",
+    "no previous_snapshot \u2014 RegimeTransition.NONE",
+    "confidence.context = 100 \u00d7 0.15 = 15.0",
+    "confidence.trend = 50 \u00d7 0.25 = 12.5",
+    "confidence.volatility = 100 \u00d7 0.15 = 15.0",
+    "confidence.structure = 60 \u00d7 0.15 = 9.0",
+    "confidence.regime = 70 \u00d7 0.20 = 14.0",
+    "confidence.session = 100 \u00d7 0.10 = 10.0",
+    "confidence = 76/100",
+    "quality.volatility = 100 \u00d7 0.30 = 30.0",
+    "quality.trend = 60 \u00d7 0.25 = 15.0",
+    "quality.structure = 60 \u00d7 0.15 = 9.0",
+    "quality.session = 100 \u00d7 0.15 = 15.0",
+    "quality.breadth = 62 \u00d7 0.15 = 9.3",
+    "market_quality = 78/100",
+    "PE_MOMENTUM: direction LONG_FAVOURABLE not in ['SHORT_FAVOURABLE'] \u2014 skip",
+    "ranked strategies: OPTION_SELLING(22), CE_MOMENTUM(5), MEAN_REVERSION(0), ORB(0)",
+    "risk from RANGE \u2192 size HALF (risk_pct=0.5, max_trades=3)"
+  ],
+  "recommended_direction": "LONG_FAVOURABLE",
+  "recommended_strategies": [
+    {
+      "confidence": 50,
+      "matched_rules": [
+        "pcr_balanced"
+      ],
+      "missing_rules": [
+        "iv_elevated"
+      ],
+      "score": 22,
+      "strategy": "OPTION_SELLING"
+    },
+    {
+      "confidence": 100,
+      "matched_rules": [
+        "hourly_ema_aligned_bull",
+        "adx_rising",
+        "vwap_respected"
+      ],
+      "missing_rules": [],
+      "score": 5,
+      "strategy": "CE_MOMENTUM"
+    },
+    {
+      "confidence": 0,
+      "matched_rules": [],
+      "missing_rules": [
+        "rsi_at_band",
+        "price_at_vwap_band"
+      ],
+      "score": 0,
+      "strategy": "MEAN_REVERSION"
+    },
+    {
+      "confidence": 0,
+      "matched_rules": [],
+      "missing_rules": [
+        "within_orb_window",
+        "expansion_off_open"
+      ],
+      "score": 0,
+      "strategy": "ORB"
+    }
+  ],
+  "regime_transition": "NONE",
+  "risk": {
+    "allow_pyramiding": false,
+    "allow_reentry": true,
+    "cooldown_minutes": 20,
+    "holding_time": "SCALP",
+    "max_trades_today": 3,
+    "position_size": "HALF",
+    "position_size_fraction": 0.5,
+    "risk_percent": 0.5,
+    "stop_loss_type": "STRUCTURE_BASED",
+    "target_type": "FIXED_RR"
+  },
+  "schema_version": "4.0",
+  "sequence": 0,
+  "session_id": "golden-trend_up_day",
+  "session_phase": "TREND_HOURS",
+  "snapshot_id": "snap-trend_up_day",
+  "timestamp": "2026-01-07T11:15:00+05:30",
+  "trade_allowed": true,
+  "trend_strength": "WEAK",
+  "volatility": "NORMAL",
+  "warnings": []
+}

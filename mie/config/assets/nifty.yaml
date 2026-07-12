@@ -1,0 +1,11 @@
+symbol: NIFTY
+exchange: NSE
+instrument_type: INDEX
+lot_size: 50
+tick_size: 0.05
+currency: INR
+session_open: "09:15"
+session_close: "15:30"
+pre_open_start: "09:00"
+expiry_weekday: THURSDAY
+timezone: Asia/Kolkata

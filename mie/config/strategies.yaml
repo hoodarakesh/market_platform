@@ -1,0 +1,168 @@
+# Strategy profiles consumed by the declarative recommender (Layer 7, §8).
+#
+# Contract:
+#   - Weight tables (regimes / volatility / trend / sessions) are lookups per
+#     enum value. Missing keys → weight 0 → strategy filtered.
+#   - `directions` lists the environmental biases each strategy will accept.
+#     A range-neutral strategy (OPTION_SELLING) includes NONE.
+#   - `min_confidence` / `min_quality` are per-strategy gates in addition to
+#     the engine's global gates in `mie_default.yaml::scoring`.
+#   - `rules` is a non-empty list of {id, require}. The `require` expression is
+#     validated at load time by the safe evaluator; anything outside its
+#     grammar (function calls, imports, etc.) fails config loading.
+#
+# EVERY strategy name lives here — none appear in `src/mie/` (grep-checked in
+# tests/unit/test_no_strategy_names_in_src.py).
+
+strategies:
+  CE_MOMENTUM:
+    directions: [LONG_FAVOURABLE]
+    regimes:
+      TREND_UP: 1.0
+      BREAKOUT_UP: 0.9
+      RANGE: 0.1
+    volatility:
+      NORMAL: 1.0
+      HIGH: 0.8
+      LOW: 0.4
+      EXPLOSIVE: 0.3
+    trend:
+      STRONG: 1.0
+      WEAK: 0.5
+      SIDEWAYS: 0.1
+    sessions:
+      OPENING: 0.5
+      DISCOVERY: 0.8
+      TREND_HOURS: 1.0
+      POWER_HOUR: 0.8
+      MIDDAY: 0.4
+    min_confidence: 40
+    min_quality: 50
+    rules:
+      - id: hourly_ema_aligned_bull
+        require: "hourly.ema9 > hourly.ema20 > hourly.ema50"
+      - id: adx_rising
+        require: "hourly.adx >= 20 and hourly.adx_slope > 0"
+      - id: vwap_respected
+        require: "tf15.vwap_cross_count <= 2"
+
+  PE_MOMENTUM:
+    directions: [SHORT_FAVOURABLE]
+    regimes:
+      TREND_DOWN: 1.0
+      BREAKOUT_DOWN: 0.9
+      RANGE: 0.1
+    volatility:
+      NORMAL: 1.0
+      HIGH: 0.8
+      LOW: 0.4
+      EXPLOSIVE: 0.3
+    trend:
+      STRONG: 1.0
+      WEAK: 0.5
+      SIDEWAYS: 0.1
+    sessions:
+      OPENING: 0.5
+      DISCOVERY: 0.8
+      TREND_HOURS: 1.0
+      POWER_HOUR: 0.8
+      MIDDAY: 0.4
+    min_confidence: 40
+    min_quality: 50
+    rules:
+      - id: hourly_ema_aligned_bear
+        require: "hourly.ema9 < hourly.ema20 < hourly.ema50"
+      - id: adx_rising_bear
+        require: "hourly.adx >= 20 and hourly.adx_slope > 0"
+      - id: vwap_respected_bear
+        require: "tf15.vwap_cross_count <= 2"
+
+  ORB:
+    directions: [LONG_FAVOURABLE, SHORT_FAVOURABLE]
+    regimes:
+      BREAKOUT_UP: 1.0
+      BREAKOUT_DOWN: 1.0
+      TREND_UP: 0.5
+      TREND_DOWN: 0.5
+      RANGE: 0.3
+    volatility:
+      NORMAL: 1.0
+      HIGH: 0.8
+      LOW: 0.4
+      EXPLOSIVE: 0.2
+    trend:
+      STRONG: 0.9
+      WEAK: 0.6
+      SIDEWAYS: 0.4
+    sessions:
+      OPENING: 1.0
+      DISCOVERY: 0.9
+      TREND_HOURS: 0.6
+      POWER_HOUR: 0.3
+      MIDDAY: 0.2
+    min_confidence: 40
+    min_quality: 50
+    rules:
+      - id: within_orb_window
+        require: "session.minutes_since_open <= 60"
+      - id: expansion_off_open
+        require: "tf5.range_pct >= tf5.range_pct_avg"
+
+  MEAN_REVERSION:
+    directions: [LONG_FAVOURABLE, SHORT_FAVOURABLE]
+    regimes:
+      RANGE: 1.0
+      ACCUMULATION: 0.7
+      TREND_UP: 0.2
+      TREND_DOWN: 0.2
+    volatility:
+      NORMAL: 1.0
+      LOW: 0.8
+      HIGH: 0.5
+      EXPLOSIVE: 0.1
+    trend:
+      SIDEWAYS: 1.0
+      WEAK: 0.7
+      STRONG: 0.2
+    sessions:
+      MIDDAY: 1.0
+      DISCOVERY: 0.7
+      TREND_HOURS: 0.6
+      POWER_HOUR: 0.4
+      OPENING: 0.3
+    min_confidence: 40
+    min_quality: 50
+    rules:
+      - id: rsi_at_band
+        require: "hourly.rsi <= 30 or hourly.rsi >= 70"
+      - id: price_at_vwap_band
+        require: "tf15.close_over_vwap_pct >= 1.0 or tf15.close_over_vwap_pct <= -1.0"
+
+  OPTION_SELLING:
+    directions: [LONG_FAVOURABLE, SHORT_FAVOURABLE, NONE]
+    regimes:
+      RANGE: 1.0
+      ACCUMULATION: 0.7
+      TREND_UP: 0.3
+      TREND_DOWN: 0.3
+    volatility:
+      LOW: 1.0
+      NORMAL: 0.9
+      HIGH: 0.4
+      EXPLOSIVE: 0.1
+    trend:
+      SIDEWAYS: 1.0
+      WEAK: 0.7
+      STRONG: 0.3
+    sessions:
+      MIDDAY: 1.0
+      TREND_HOURS: 0.7
+      POWER_HOUR: 0.4
+      DISCOVERY: 0.5
+    min_confidence: 40
+    min_quality: 50
+    rules:
+      - id: iv_elevated
+        require: "option_chain.iv_atm >= option_chain.iv_atm_mean"
+      - id: pcr_balanced
+        require: "option_chain.pcr >= 0.8 and option_chain.pcr <= 1.2"

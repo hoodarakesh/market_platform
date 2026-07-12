@@ -1,0 +1,210 @@
+{
+  "$defs": {
+    "MarketRegime": {
+      "enum": [
+        "UNKNOWN",
+        "NO_TRADE",
+        "RANGE",
+        "ACCUMULATION",
+        "BREAKOUT_UP",
+        "BREAKOUT_DOWN",
+        "TREND_UP",
+        "TREND_DOWN",
+        "TREND_EXHAUSTION",
+        "REVERSAL",
+        "NEWS_EVENT"
+      ],
+      "title": "MarketRegime",
+      "type": "string"
+    },
+    "SessionClass": {
+      "enum": [
+        "TREND_UP_DAY",
+        "TREND_DOWN_DAY",
+        "RANGE_DAY",
+        "VOLATILE_DAY",
+        "EVENT_DAY",
+        "MIXED_DAY"
+      ],
+      "title": "SessionClass",
+      "type": "string"
+    },
+    "SessionPhase": {
+      "enum": [
+        "PRE_OPEN",
+        "OPENING",
+        "DISCOVERY",
+        "TREND_HOURS",
+        "MIDDAY",
+        "POWER_HOUR",
+        "CLOSING",
+        "POST_CLOSE",
+        "EXPIRY",
+        "EVENT"
+      ],
+      "title": "SessionPhase",
+      "type": "string"
+    },
+    "Volatility": {
+      "enum": [
+        "LOW",
+        "NORMAL",
+        "HIGH",
+        "EXPLOSIVE"
+      ],
+      "title": "Volatility",
+      "type": "string"
+    }
+  },
+  "description": "The Learning Engine's future input surface. Small, per-session.",
+  "properties": {
+    "average_market_quality": {
+      "default": 0,
+      "title": "Average Market Quality",
+      "type": "integer"
+    },
+    "confidence_peak": {
+      "default": 0,
+      "title": "Confidence Peak",
+      "type": "integer"
+    },
+    "confidence_trough": {
+      "default": 100,
+      "title": "Confidence Trough",
+      "type": "integer"
+    },
+    "dominant_regime": {
+      "$ref": "#/$defs/MarketRegime"
+    },
+    "dominant_session_phase": {
+      "$ref": "#/$defs/SessionPhase"
+    },
+    "exhaustion_signals": {
+      "default": 0,
+      "title": "Exhaustion Signals",
+      "type": "integer"
+    },
+    "false_breakouts": {
+      "default": 0,
+      "title": "False Breakouts",
+      "type": "integer"
+    },
+    "first_trend_detected": {
+      "anyOf": [
+        {
+          "format": "time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "First Trend Detected"
+    },
+    "instrument": {
+      "minLength": 1,
+      "title": "Instrument",
+      "type": "string"
+    },
+    "largest_confidence_drop": {
+      "default": 0,
+      "title": "Largest Confidence Drop",
+      "type": "integer"
+    },
+    "largest_confidence_drop_at": {
+      "anyOf": [
+        {
+          "format": "time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Largest Confidence Drop At"
+    },
+    "market_summary": {
+      "default": "",
+      "title": "Market Summary",
+      "type": "string"
+    },
+    "news_event_candles": {
+      "default": 0,
+      "title": "News Event Candles",
+      "type": "integer"
+    },
+    "regime_changes": {
+      "default": 0,
+      "title": "Regime Changes",
+      "type": "integer"
+    },
+    "regime_shares": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/MarketRegime"
+      },
+      "title": "Regime Shares",
+      "type": "object"
+    },
+    "replay_id": {
+      "minLength": 1,
+      "title": "Replay Id",
+      "type": "string"
+    },
+    "reversal_signals": {
+      "default": 0,
+      "title": "Reversal Signals",
+      "type": "integer"
+    },
+    "session_class": {
+      "$ref": "#/$defs/SessionClass"
+    },
+    "session_date": {
+      "format": "date",
+      "title": "Session Date",
+      "type": "string"
+    },
+    "session_id": {
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "trade_allowed_share": {
+      "default": 0.0,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Trade Allowed Share",
+      "type": "number"
+    },
+    "trend_duration_minutes": {
+      "default": 0,
+      "title": "Trend Duration Minutes",
+      "type": "integer"
+    },
+    "volatility_profile": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Volatility"
+      },
+      "title": "Volatility Profile",
+      "type": "object"
+    }
+  },
+  "required": [
+    "replay_id",
+    "session_id",
+    "instrument",
+    "session_date",
+    "dominant_regime",
+    "dominant_session_phase",
+    "session_class"
+  ],
+  "title": "ReplayKnowledge",
+  "type": "object"
+}

@@ -1,0 +1,200 @@
+# MIE default configuration.
+#
+# Every numeric threshold used anywhere in analyzer code lives in this file.
+# Weight maps under `confidence:` and `quality:` MUST sum to 1.0.
+#
+# Values here are v1 seeds — tune per asset via overrides, do not hardcode
+# thresholds in `src/`.
+
+context:
+  ema_bull_lookback: 50
+  ema_bear_lookback: 50
+  bias_min_slope_pct: 0.05
+
+session:
+  orb_minutes: 15
+  expiry_weekday: THURSDAY
+  phases:
+    PRE_OPEN:     { start: "09:00", end: "09:15" }
+    OPENING:      { start: "09:15", end: "09:30" }
+    DISCOVERY:    { start: "09:30", end: "10:30" }
+    TREND_HOURS:  { start: "10:30", end: "13:00" }
+    MIDDAY:       { start: "13:00", end: "14:00" }
+    POWER_HOUR:   { start: "14:00", end: "15:00" }
+    CLOSING:      { start: "15:00", end: "15:30" }
+    POST_CLOSE:   { start: "15:30", end: "23:59" }
+
+trend:
+  adx_strong: 25.0
+  adx_weak: 15.0
+  slope_min_pct: 0.1
+
+volatility:
+  atr_low_pct: 0.4
+  atr_high_pct: 1.0
+  atr_explosive_pct: 1.8
+
+structure:
+  swing_lookback: 5
+  compression_range_pct: 0.6
+  expansion_range_pct: 1.5
+
+regime:
+  breakout_confirm_bars: 2
+  range_min_bars: 20
+  exhaustion_rsi: 75.0
+
+transition:
+  require_previous: true
+
+confidence:
+  weights:
+    context: 0.15
+    trend: 0.25
+    volatility: 0.15
+    structure: 0.15
+    regime: 0.20
+    session: 0.10
+
+quality:
+  weights:
+    volatility: 0.30
+    trend: 0.25
+    structure: 0.15
+    session: 0.15
+    breadth: 0.15
+
+risk:
+  levels:
+    TREND_UP:
+      position_size: FULL
+      position_size_fraction: 1.0
+      risk_percent: 1.0
+      holding_time: INTRADAY
+      stop_loss_type: STRUCTURE_BASED
+      target_type: TRAILING
+      max_trades_today: 4
+      allow_reentry: true
+      allow_pyramiding: true
+      cooldown_minutes: 15
+    TREND_DOWN:
+      position_size: FULL
+      position_size_fraction: 1.0
+      risk_percent: 1.0
+      holding_time: INTRADAY
+      stop_loss_type: STRUCTURE_BASED
+      target_type: TRAILING
+      max_trades_today: 4
+      allow_reentry: true
+      allow_pyramiding: true
+      cooldown_minutes: 15
+    RANGE:
+      position_size: HALF
+      position_size_fraction: 0.5
+      risk_percent: 0.5
+      holding_time: SCALP
+      stop_loss_type: STRUCTURE_BASED
+      target_type: FIXED_RR
+      max_trades_today: 3
+      allow_reentry: true
+      allow_pyramiding: false
+      cooldown_minutes: 20
+    BREAKOUT_UP:
+      position_size: THREE_QUARTER
+      position_size_fraction: 0.75
+      risk_percent: 0.75
+      holding_time: INTRADAY
+      stop_loss_type: ATR_BASED
+      target_type: TRAILING
+      max_trades_today: 3
+      allow_reentry: true
+      allow_pyramiding: true
+      cooldown_minutes: 15
+    BREAKOUT_DOWN:
+      position_size: THREE_QUARTER
+      position_size_fraction: 0.75
+      risk_percent: 0.75
+      holding_time: INTRADAY
+      stop_loss_type: ATR_BASED
+      target_type: TRAILING
+      max_trades_today: 3
+      allow_reentry: true
+      allow_pyramiding: true
+      cooldown_minutes: 15
+    ACCUMULATION:
+      position_size: QUARTER
+      position_size_fraction: 0.25
+      risk_percent: 0.25
+      holding_time: SWING
+      stop_loss_type: STRUCTURE_BASED
+      target_type: STRUCTURE_BASED
+      max_trades_today: 2
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 30
+    TREND_EXHAUSTION:
+      position_size: QUARTER
+      position_size_fraction: 0.25
+      risk_percent: 0.25
+      holding_time: SCALP
+      stop_loss_type: PREMIUM_BASED
+      target_type: FIXED_RR
+      max_trades_today: 1
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 45
+    REVERSAL:
+      position_size: HALF
+      position_size_fraction: 0.5
+      risk_percent: 0.5
+      holding_time: INTRADAY
+      stop_loss_type: STRUCTURE_BASED
+      target_type: FIXED_RR
+      max_trades_today: 2
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 30
+    NEWS_EVENT:
+      position_size: ZERO
+      position_size_fraction: 0.0
+      risk_percent: 0.0
+      holding_time: NONE
+      stop_loss_type: TIME_BASED
+      target_type: FIXED_RR
+      max_trades_today: 0
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 60
+    NO_TRADE:
+      position_size: ZERO
+      position_size_fraction: 0.0
+      risk_percent: 0.0
+      holding_time: NONE
+      stop_loss_type: TIME_BASED
+      target_type: FIXED_RR
+      max_trades_today: 0
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 60
+    UNKNOWN:
+      position_size: ZERO
+      position_size_fraction: 0.0
+      risk_percent: 0.0
+      holding_time: NONE
+      stop_loss_type: TIME_BASED
+      target_type: FIXED_RR
+      max_trades_today: 0
+      allow_reentry: false
+      allow_pyramiding: false
+      cooldown_minutes: 60
+
+scoring:
+  min_confidence_to_trade: 40
+  min_quality_to_trade: 50
+  min_reasons_to_trade: 3
+
+warnings:
+  short_series_daily: 210
+  short_series_hourly: 60
+  short_series_tf15: 40
+  short_series_tf5: 40
