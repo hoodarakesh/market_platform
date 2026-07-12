@@ -1,0 +1,21 @@
+# Virtual environments (one per package, rebuilt via each README's install steps)
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Local scratch (regenerated fixture DBs etc.)
+*.db-journal
